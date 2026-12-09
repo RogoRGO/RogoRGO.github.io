@@ -136,6 +136,8 @@
   .tool-grid { padding: 12px; gap: 6px; }
   .tool-grid li { padding: 10px; font-size: .8rem; }
 }
-@media (max-width: 360px) {
+@media (max-width: 480px) {
   .tool-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
 }
+
+:root:has([data-motion=off]) { scroll-behavior: auto; }
