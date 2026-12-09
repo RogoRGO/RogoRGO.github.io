@@ -1,47 +1,96 @@
 import { useEffect, useRef } from 'react'
 
-/** Project a procedural height field into an isometric wireframe. */
-export function Terrain() {
+type Props = { moving: boolean; mode: 'peaks' | 'waves' }
+const divisions = 42
+const side = divisions + 1
+const hill = (x: number, y: number, spread: number) => Math.exp(-(x * x + y * y) / spread)
+const points = Array.from({ length: side * side }, (_, index) => {
+  const x = (index % side) * 2 / divisions - 1
+  const y = Math.floor(index / side) * 2 / divisions - 1
+  const peak = 1.24 * hill(x - .18, y + .21, .17) + .67 * hill(x + .46, y - .06, .12) + .52 * hill(x - .48, y - .33, .10)
+  return { x, y, peak, envelope: hill(x, y, .94), phase: x * 5 + y * 3 }
+})
+
+/** Draw the field back-to-front so each cell hides the lines behind it. */
+export function Terrain({ moving, mode }: Props) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const elapsed = useRef(0)
   useEffect(() => {
     const canvas = ref.current
     if (!canvas) return
     const ctx = canvas.getContext('2d')
     if (!ctx) return
-    const draw = () => {
-      const w = canvas.clientWidth, h = canvas.clientHeight
-      if (!w || !h) return
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
-      canvas.width = Math.round(w * dpr)
-      canvas.height = Math.round(h * dpr)
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-      const scale = Math.min(w * .222, h * .31)
-      const peak = (x:number,y:number) => {
-        const hill = (cx:number,cy:number,s:number,a:number) => a * Math.exp(-((x-cx)**2+(y-cy)**2)/s)
-        const z = hill(.18,-.21,.17,1.30)+hill(-.46,.06,.12,.67)+hill(.48,.33,.10,.55)
-        return z + Math.sin(14*x+4*y)*Math.cos(11*y)*.058*Math.min(z,1)
+    const px = new Float32Array(points.length)
+    const py = new Float32Array(points.length)
+    const levels = new Float32Array(points.length)
+    const fills: string[] = [], strokes: string[] = []
+    for (let level = 0; level <= 40; level++) {
+      const t = level / 40
+      fills.push(`rgb(${11+Math.round(28*t)},${24+Math.round(55*t)},${30+Math.round(53*t)})`)
+      strokes.push(`rgba(${80+Math.round(105*t)},${153+Math.round(98*t)},${146+Math.round(61*t)},${.42 + .56*t})`)
+    }
+    let width = 0, height = 0, frame = 0, previous = 0
+    function paint() {
+      if (!ctx || !width || !height) return
+      ctx.clearRect(0, 0, width, height)
+      const scale = Math.min(width * .221, height * .305)
+      const time = elapsed.current
+      const angle = Math.sin(time * .27) * .075
+      const ca = Math.cos(angle), sa = Math.sin(angle)
+      for (let i = 0; i < points.length; i++) {
+        const { x, y, peak, envelope, phase } = points[i]
+        const wave = Math.sin(phase - time * .85)
+        const z = mode === 'peaks' ? peak * (1 + .072 * wave) : (.56 + .5 * wave) * envelope
+        const u = x * ca - y * sa, v = x * sa + y * ca
+        px[i] = width * .5 + (u - v) * scale
+        py[i] = height * .62 + (u + v) * scale * .49 - z * scale * 1.45
+        levels[i] = Math.min(1, z * .86 + .15 * Math.max(0, Math.cos(phase - time)) ** 14)
       }
-      const point = (x:number,y:number) => [w*.5+(x-y)*scale, h*.61+(x+y)*scale*.44-peak(x,y)*scale*1.52]
-      const n=48
-      for(let j=0;j<n;j++) {
-        const y=-1+2*j/n, yy=y+2/n
-        for(let i=0;i<n;i++) {
-          const x=-1+2*i/n, xx=x+2/n
-          const height=peak(x,y), shade=Math.min(height,1)
-          const shape=[point(x,y),point(xx,y),point(xx,yy),point(x,yy)]
+      ctx.lineWidth = .75
+      for (let row = 0; row < divisions; row++) {
+        for (let col = 0; col < divisions; col++) {
+          const a = row * side + col, b = a + 1, d = a + side, c = d + 1
+          const tone = Math.round(levels[a] * 40)
           ctx.beginPath()
-          shape.forEach(([px,py],k)=>k===0?ctx.moveTo(px,py):ctx.lineTo(px,py))
-          ctx.closePath()
-          ctx.fillStyle='rgb('+Math.round(11+shade*12)+','+Math.round(23+shade*47)+','+Math.round(24+shade*28)+')'
-          ctx.fill()
-          ctx.strokeStyle='rgba('+Math.round(76+shade*99)+','+Math.round(149+shade*96)+','+Math.round(127+shade*47)+','+(.31+.62*shade)+')'
-          ctx.lineWidth=.68; ctx.stroke()
+          ctx.moveTo(px[a], py[a]); ctx.lineTo(px[b], py[b]); ctx.lineTo(px[c], py[c]); ctx.lineTo(px[d], py[d]); ctx.closePath()
+          ctx.fillStyle = fills[tone]; ctx.fill()
+          ctx.strokeStyle = strokes[tone]; ctx.stroke()
         }
       }
     }
-    const observer = new ResizeObserver(draw)
-    observer.observe(canvas); draw()
-    return () => observer.disconnect()
-  },[])
+    function resize() {
+      if (!canvas || !ctx) return
+      width = canvas.clientWidth
+      height = canvas.clientHeight
+      const density = Math.min(window.devicePixelRatio || 1, 2)
+      canvas.width = Math.round(width * density)
+      canvas.height = Math.round(height * density)
+      ctx.setTransform(density, 0, 0, density, 0, 0)
+      paint()
+    }
+    function tick(now: number) {
+      if (!previous) previous = now
+      if (now - previous >= 1000 / 24) {
+        elapsed.current += Math.min(now - previous, 100) / 1000
+        previous = now
+        paint()
+      }
+      frame = requestAnimationFrame(tick)
+    }
+    function sync() {
+      cancelAnimationFrame(frame)
+      previous = 0
+      if (moving && !document.hidden) frame = requestAnimationFrame(tick)
+    }
+    const observer = new ResizeObserver(resize)
+    observer.observe(canvas)
+    document.addEventListener('visibilitychange', sync)
+    resize(); sync()
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [moving, mode])
   return <canvas ref={ref} aria-hidden="true"/>
 }
