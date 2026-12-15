@@ -1,7 +1,7 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { FiArrowUp, FiArrowUpRight } from 'react-icons/fi'
-import { Hero, useMotion } from './Hero'
+import { Hero } from './Hero'
 import { Work, Workbench } from './Work'
 import './style.css'
 
@@ -9,9 +9,8 @@ const github = 'https://github.com/RogoRGO'
 const linkedin = 'https://www.linkedin.com/in/rogojan-bogdan-174a5536a/'
 
 function Portfolio() {
-  const motion = useMotion()
   return (
-    <div data-motion={motion.moving ? 'on' : 'off'}>
+    <>
       <a className="skip" href="#work">Skip to projects</a>
       <header className="header">
         <div className="wrap navbar">
@@ -25,7 +24,7 @@ function Portfolio() {
         </div>
       </header>
       <main id="top" className="wrap">
-        <Hero {...motion} github={github} linkedin={linkedin} />
+        <Hero github={github} linkedin={linkedin} />
         <Work />
         <Workbench />
         <section className="section about" id="about" aria-labelledby="about-title">
@@ -52,7 +51,7 @@ function Portfolio() {
           <a href="#top">Back to top <FiArrowUp aria-hidden="true" /></a>
         </div>
       </footer>
-    </div>
+    </>
   )
 }
 
