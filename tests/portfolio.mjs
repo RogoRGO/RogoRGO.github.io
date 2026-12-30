@@ -18,6 +18,7 @@ try {
       links.filter(link => !document.getElementById(link.hash.slice(1))).map(link => link.hash)
     )
     assert.deepEqual(broken, [])
+    assert.equal(await page.locator('nav a:visible').count(), 4)
     assert.equal(await page.locator('a[href*="pasinsport.wordpress.com"]').count(), 0)
     assert.equal(await page.locator('#dino-run a[href^="#"]').count(), 0)
     assert.equal(await page.locator('.project a.repo[href^="https://github.com/"]').count(), 3)

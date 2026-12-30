@@ -216,10 +216,9 @@ footer .wrap { padding-block: 27px; color: var(--muted); font-size: .95rem; }
   :root { scroll-padding-top: 78px; }
   .wrap { width: 89%; }
   .navbar { min-height: 60px; }
-  .brand { font-size: 1.15rem; }
-  .brand img { width: 24px; height: 24px; margin-right: 6px; }
-  nav { gap: 18px; font-size: .87rem; }
-  nav a[href="#hardware"] { display: none; }
+  .brand { min-height: 44px; min-width: 39px; font-size: 0; }
+  .brand img { width: 28px; height: 28px; margin-right: 0; }
+  nav { gap: clamp(12px, 3.8vw, 22px); font-size: .87rem; }
   .hero { gap: 36px; padding-block: 37px 52px; }
   h1 { font-size: clamp(3.75rem, 16.8vw, 5.2rem); }
   .hero-copy p { margin: 19px 0 22px; font-size: 1.04rem; }
@@ -233,8 +232,7 @@ footer .wrap { padding-block: 27px; color: var(--muted); font-size: .95rem; }
   .contact .actions { row-gap: 13px; }
 }
 @media (max-width: 389px) {
-  .brand img { display: none; }
-  nav { gap: 12px; }
+  nav { gap: 11px; }
   nav a svg { display: none; }
   .work-heading { flex-wrap: wrap; gap: 8px; }
   .actions { gap: 8px; }

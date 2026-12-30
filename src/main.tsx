@@ -16,7 +16,7 @@ function Portfolio() {
       <a className="skip" href="#work">Skip to projects</a>
       <header className="header">
         <div className="wrap navbar">
-          <a className="brand" href="#top">
+          <a className="brand" href="#top" aria-label="Rogo.dev">
             <img src="/mark.svg" alt="" width="31" height="31" />Rogo<span>.dev</span>
           </a>
           <nav aria-label="Main navigation">

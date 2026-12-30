@@ -11,7 +11,7 @@
   content: '';
   z-index: -1;
   position: absolute;
-  inset: -14% -7%;
+  inset: -14% -5%;
   background: radial-gradient(ellipse at 38% 55%, #35f0bb26, transparent 63%),
               radial-gradient(ellipse at 70% 40%, #776dff2e, transparent 62%);
   pointer-events: none;
