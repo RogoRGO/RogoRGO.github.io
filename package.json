@@ -10,6 +10,8 @@
     "test:portfolio": "node tests/portfolio.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.2.0",
+    "@fontsource-variable/space-grotesk": "^5.2.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "react-icons": "5.5.0"
