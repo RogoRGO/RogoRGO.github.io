@@ -55,7 +55,7 @@ nav a { display: inline-flex; align-items: center; min-height: 42px; }
   grid-template-columns: minmax(0, .92fr) minmax(0, 1fr);
   gap: 7%;
   align-items: center;
-  padding-block: clamp(52px, 5vw, 74px) clamp(64px, 6vw, 92px);
+  padding-block: clamp(48px, 4.5vw, 60px) clamp(56px, 5.4vw, 72px);
 }
 h1, h2, h3 {
   font-family: var(--heading);
