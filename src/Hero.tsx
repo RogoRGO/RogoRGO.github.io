@@ -231,8 +231,8 @@ export function Hero({ github, linkedin }: { github: string; linkedin: string })
   return (
     <section className="hero" aria-label="Introduction">
       <div className="hero-copy">
-        <h1>Bogdan <em>Rogojan</em></h1>
-        <p>I study computer engineering in Oradea and work at an IT service desk. My main language is <strong>Python</strong>. In the electronics lab, I’ve built a calculator, a game and a tiny piano.</p>
+        <h1>Bogdan <span>Rogojan<span aria-hidden="true">.</span></span></h1>
+        <p>I study computer engineering in Oradea and work in IT support. I use <strong>Python</strong> for computer vision and <strong>Arduino</strong> for projects you can play with.</p>
         <div className="actions">
           <a className="button primary" href="#work">See my work <FiArrowDown aria-hidden="true" /></a>
           <a className="social" aria-label="GitHub" href={github}><FaGithub aria-hidden="true" /></a>
